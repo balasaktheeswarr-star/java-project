@@ -205,7 +205,7 @@ CREATE TABLE activities (
     organization    VARCHAR(200),
     activity_date   DATE,
     role            VARCHAR(100),
-    result          ENUM('Winner','Runner Up','Participant','Completed','Ongoing','Failed') DEFAULT 'Participant',
+    result          ENUM('Winner','Runner Up','Top 10','Finalist','Participant','Completed','Ongoing','Failed') DEFAULT 'Participant',
     description     TEXT,
     certificate_url TEXT,
     points          INT DEFAULT 0,
@@ -688,3 +688,4 @@ SELECT COUNT(*) AS coding_profiles FROM coding_profiles;
 
 
 SET FOREIGN_KEY_CHECKS=1;
+
