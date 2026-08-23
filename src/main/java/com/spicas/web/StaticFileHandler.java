@@ -2,45 +2,79 @@ package com.spicas.web;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.URL;
+
+import java.io.*;
+import java.nio.file.*;
 
 public class StaticFileHandler implements HttpHandler {
+
+    // Resolve static folder relative to JAR/class location
+    private final Path staticDir;
+
+    public StaticFileHandler() {
+        // Try: beside the running jar, then bin/static, then classpath
+        Path dir = Paths.get("bin", "static");
+        if (!dir.toFile().exists()) dir = Paths.get("static");
+        if (!dir.toFile().exists()) dir = Paths.get(".");
+        this.staticDir = dir.toAbsolutePath();
+        System.out.println("[Static] Serving from: " + staticDir);
+    }
+
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         String path = exchange.getRequestURI().getPath();
-        if (path.equals("/")) {
-            path = "/index.html";
+
+        // Route / and /login → login.html
+        if (path.equals("/") || path.equals("/login")) {
+            redirect(exchange, "/login.html");
+            return;
         }
-        
-        // Serve from classpath resources/static
-        URL resource = getClass().getClassLoader().getResource("static" + path);
-        if (resource == null) {
-            String resp = "404 Not Found";
-            exchange.sendResponseHeaders(404, resp.length());
-            OutputStream os = exchange.getResponseBody();
-            os.write(resp.getBytes());
-            os.close();
+        // Route /app → app.html
+        if (path.equals("/app")) {
+            redirect(exchange, "/app.html");
             return;
         }
 
-        String contentType = "text/plain";
-        if (path.endsWith(".html")) contentType = "text/html";
-        else if (path.endsWith(".css")) contentType = "text/css";
-        else if (path.endsWith(".js")) contentType = "application/javascript";
+        // Strip leading slash
+        String filePath = path.startsWith("/") ? path.substring(1) : path;
+        Path file = staticDir.resolve(filePath).normalize();
 
-        exchange.getResponseHeaders().set("Content-Type", contentType);
-        exchange.sendResponseHeaders(200, 0);
-
-        try (InputStream is = resource.openStream();
-             OutputStream os = exchange.getResponseBody()) {
-            byte[] buffer = new byte[1024];
-            int count;
-            while ((count = is.read(buffer)) != -1) {
-                os.write(buffer, 0, count);
-            }
+        // Security: prevent path traversal
+        if (!file.startsWith(staticDir)) {
+            sendError(exchange, 403, "Forbidden");
+            return;
         }
+
+        if (!file.toFile().exists() || file.toFile().isDirectory()) {
+            sendError(exchange, 404, "404 Not Found: " + path);
+            return;
+        }
+
+        // Determine content type
+        String ct = "text/plain";
+        if (filePath.endsWith(".html")) ct = "text/html; charset=UTF-8";
+        else if (filePath.endsWith(".css"))  ct = "text/css";
+        else if (filePath.endsWith(".js"))   ct = "application/javascript";
+        else if (filePath.endsWith(".png"))  ct = "image/png";
+        else if (filePath.endsWith(".ico"))  ct = "image/x-icon";
+
+        byte[] bytes = Files.readAllBytes(file);
+        exchange.getResponseHeaders().set("Content-Type", ct);
+        exchange.sendResponseHeaders(200, bytes.length);
+        try (OutputStream os = exchange.getResponseBody()) {
+            os.write(bytes);
+        }
+    }
+
+    private void redirect(HttpExchange ex, String location) throws IOException {
+        ex.getResponseHeaders().set("Location", location);
+        ex.sendResponseHeaders(302, -1);
+        ex.getResponseBody().close();
+    }
+
+    private void sendError(HttpExchange ex, int code, String msg) throws IOException {
+        byte[] b = msg.getBytes();
+        ex.sendResponseHeaders(code, b.length);
+        try (OutputStream os = ex.getResponseBody()) { os.write(b); }
     }
 }
