@@ -15,7 +15,7 @@ set ROOT=%~dp0
 echo  [1/4] Setting up MySQL database...
 echo  (Enter your MySQL root password when prompted)
 echo.
-%MYSQL% -u root -p < "%ROOT%setup.sql"
+%MYSQL% -u root -p < "%ROOT%setup_fixed.sql"
 if %ERRORLEVEL% NEQ 0 (
     echo.
     echo  [ERROR] Database setup failed!
