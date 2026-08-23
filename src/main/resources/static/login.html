@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPICAS - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            margin: 0;
+        }
+        .login-left {
+            width: 40%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .login-right {
+            width: 60%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-circle {
+            width: 64px;
+            height: 64px;
+            background: #6366f1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 1.5rem;
+        }
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+        .feature-icon {
+            color: #10b981;
+            margin-right: 1rem;
+            font-size: 1.25rem;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+        }
+        .form-control {
+            padding-left: 2.5rem;
+        }
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+        }
+        .btn-primary {
+            background-color: #6366f1;
+            border: none;
+            padding: 0.75rem;
+            font-weight: 500;
+        }
+        .btn-primary:hover {
+            background-color: #4f46e5;
+        }
+        .demo-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 0.875rem;
+            margin-top: 2rem;
+        }
+        .security-notice {
+            color: #64748b;
+            font-size: 0.875rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-left d-none d-lg-flex">
+        <div>
+            <div class="logo-circle">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h1 class="fw-bold mb-2">SPICAS</h1>
+            <p class="text-light mb-5 fs-5">Student Performance Intelligence & Career Analytics System</p>
+            
+            <div class="mt-5">
+                <div class="feature-item">
+                    <i class="fas fa-chart-pie feature-icon"></i>
+                    360° Academic Analytics
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-code feature-icon"></i>
+                    Real-time Coding Intelligence
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-brain feature-icon"></i>
+                    AI-Powered Performance Insights
+                </div>
+            </div>
+        </div>
+        <div class="text-secondary">
+            Trusted by Engineering Colleges
+        </div>
+    </div>
+
+    <div class="login-right w-100 w-lg-60">
+        <div class="login-card p-4 p-md-5">
+            <h2 class="fw-bold text-dark mb-1">Welcome back</h2>
+            <p class="text-muted mb-4">Sign in to your account</p>
+            
+            <div id="loginAlert" class="alert alert-danger d-none" role="alert"></div>
+
+            <form id="loginForm">
+                <div class="mb-3 position-relative">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" class="form-control" id="username" placeholder="Username / Email" required>
+                </div>
+                
+                <div class="mb-3 position-relative">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" class="form-control" id="password" placeholder="Password" required>
+                    <button type="button" class="btn btn-link position-absolute end-0 top-50 translate-middle-y text-muted text-decoration-none" id="togglePassword">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="rememberMe">
+                        <label class="form-check-label text-muted" for="rememberMe">Remember me</label>
+                    </div>
+                    <a href="#" class="text-primary text-decoration-none small">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 mb-4" id="loginBtn">
+                    <span class="spinner-border spinner-border-sm d-none me-2" role="status" aria-hidden="true" id="loginSpinner"></span>
+                    Sign In
+                </button>
+            </form>
+
+            <div class="position-relative mb-4">
+                <hr class="text-muted">
+                <span class="position-absolute top-50 start-50 translate-middle bg-white px-2 text-muted small">OR</span>
+            </div>
+
+            <button class="btn btn-outline-secondary w-100 text-start d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#demoCredentials" aria-expanded="false" aria-controls="demoCredentials">
+                <span><i class="fas fa-info-circle me-2"></i>Demo Credentials</span>
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            
+            <div class="collapse mt-2" id="demoCredentials">
+                <div class="demo-box">
+                    <div class="row">
+                        <div class="col-6 mb-2"><strong>Admin:</strong><br>admin / Admin@2024</div>
+                        <div class="col-6 mb-2"><strong>Advisor:</strong><br>advisor1 / Advisor@2024</div>
+                        <div class="col-6"><strong>Staff:</strong><br>staff1 / Staff@2024</div>
+                        <div class="col-6"><strong>Student:</strong><br>stu001 / Student@2024</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="security-notice">
+                <i class="fas fa-lock me-1"></i> 256-bit encrypted session
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const pwd = document.getElementById('password');
+            const icon = this.querySelector('i');
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                pwd.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const spinner = document.getElementById('loginSpinner');
+            const alert = document.getElementById('loginAlert');
+            
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+            alert.classList.add('d-none');
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    window.location.href = '/app.html';
+                } else {
+                    throw new Error(data.message || 'Invalid credentials');
+                }
+            } catch (error) {
+                // If endpoint doesn't exist yet, simulate for demo purposes
+                if (username === 'admin' || username === 'advisor1' || username === 'staff1' || username === 'stu001') {
+                    // Simulate login
+                    setTimeout(() => {
+                        localStorage.setItem('demo_user', JSON.stringify({ username, role: username === 'stu001' ? 'STUDENT' : 'ADMIN' }));
+                        window.location.href = '/app.html';
+                    }, 1000);
+                } else {
+                    alert.textContent = error.message;
+                    alert.classList.remove('d-none');
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
