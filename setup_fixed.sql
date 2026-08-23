@@ -30,7 +30,7 @@ CREATE TABLE users (
     username       VARCHAR(50)  NOT NULL UNIQUE,
     email          VARCHAR(120) NOT NULL UNIQUE,
     password_hash  VARCHAR(256) NOT NULL,
-    role           ENUM('ADMIN','ADVISOR','STAFF','STUDENT') NOT NULL,
+    role           VARCHAR(20) NOT NULL NOT NULL,
     full_name      VARCHAR(100) NOT NULL,
     is_active      BOOLEAN DEFAULT TRUE,
     last_login     TIMESTAMP NULL,
@@ -56,13 +56,13 @@ CREATE TABLE students (
     email          VARCHAR(120) NOT NULL,
     phone          VARCHAR(15),
     date_of_birth  DATE,
-    gender         ENUM('Male','Female','Other'),
+    gender         VARCHAR(10),
     current_sem    INT DEFAULT 1,
     cgpa           DECIMAL(4,2) DEFAULT 0.00,
     sgpa           DECIMAL(4,2) DEFAULT 0.00,
     total_credits  INT DEFAULT 0,
     backlogs       INT DEFAULT 0,
-    status         ENUM('Active','Inactive','Alumni','Dropped') DEFAULT 'Active',
+    status         VARCHAR(20) DEFAULT 'Active' DEFAULT 'Active',
     join_date      DATE,
     created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (class_id) REFERENCES classes(id),
@@ -76,7 +76,7 @@ CREATE TABLE subjects (
     credits       INT DEFAULT 3,
     department_id INT,
     semester      INT,
-    type          ENUM('Theory','Lab','Project','Elective') DEFAULT 'Theory',
+    type          VARCHAR(20) DEFAULT 'Theory' DEFAULT 'Theory',
     FOREIGN KEY (department_id) REFERENCES departments(id)
 );
 
@@ -106,7 +106,7 @@ CREATE TABLE subject_grades (
     total_marks        DECIMAL(5,2),
     grade              CHAR(3),
     grade_point        DECIMAL(3,1),
-    result             ENUM('Pass','Fail','Absent','Withheld') DEFAULT 'Pass',
+    result             VARCHAR(20) DEFAULT 'Pass' DEFAULT 'Pass',
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
     FOREIGN KEY (subject_id) REFERENCES subjects(id),
     FOREIGN KEY (academic_record_id) REFERENCES academic_records(id)
@@ -121,7 +121,7 @@ CREATE TABLE attendance (
     classes_held      INT DEFAULT 0,
     classes_attended  INT DEFAULT 0,
     percentage        DECIMAL(5,2),
-    status            ENUM('Good','Warning','Critical') DEFAULT 'Good',
+    status            VARCHAR(20) DEFAULT 'Good' DEFAULT 'Good',
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
     FOREIGN KEY (subject_id) REFERENCES subjects(id)
 );
@@ -130,7 +130,7 @@ CREATE TABLE courses (
     id        INT AUTO_INCREMENT PRIMARY KEY,
     name      VARCHAR(200) NOT NULL,
     provider  VARCHAR(100),
-    type      ENUM('NPTEL','Coursera','Udemy','Certification','Workshop','Core','Elective','Skill') DEFAULT 'NPTEL',
+    type      VARCHAR(50) DEFAULT 'NPTEL' DEFAULT 'NPTEL',
     duration  VARCHAR(50)
 );
 
@@ -141,7 +141,7 @@ CREATE TABLE course_enrollments (
     enrolled_date     DATE,
     completion_pct    DECIMAL(5,2) DEFAULT 0,
     score             DECIMAL(5,2),
-    status            ENUM('Enrolled','In Progress','Completed','Dropped') DEFAULT 'Enrolled',
+    status            VARCHAR(50) DEFAULT 'Enrolled' DEFAULT 'Enrolled',
     certificate_url   TEXT,
     completed_date    DATE,
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
@@ -151,7 +151,7 @@ CREATE TABLE course_enrollments (
 CREATE TABLE coding_profiles (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     student_id      INT NOT NULL,
-    platform        ENUM('LeetCode','HackerRank','CodeChef','Codeforces','GitHub') NOT NULL,
+    platform        VARCHAR(50) NOT NULL NOT NULL,
     username        VARCHAR(100),
     profile_url     TEXT,
     rating          DECIMAL(8,2) DEFAULT 0,
@@ -200,12 +200,12 @@ CREATE TABLE contest_records (
 CREATE TABLE activities (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     student_id      INT NOT NULL,
-    type            ENUM('Hackathon','Event','Workshop','Certification','Competition','Internship','Paper','Technical','Other') NOT NULL,
+    type            VARCHAR(50) DEFAULT 'Other' NOT NULL,
     name            VARCHAR(200) NOT NULL,
     organization    VARCHAR(200),
     activity_date   DATE,
     role            VARCHAR(100),
-    result          ENUM('Winner','Runner Up','Top 10','Finalist','Participant','Completed','Ongoing','Failed') DEFAULT 'Participant',
+    result          VARCHAR(50) DEFAULT 'Participant' DEFAULT 'Participant',
     description     TEXT,
     certificate_url TEXT,
     points          INT DEFAULT 0,
@@ -223,7 +223,7 @@ CREATE TABLE hackathons (
     team_size       INT DEFAULT 1,
     role            VARCHAR(100),
     round_reached   VARCHAR(50),
-    result          ENUM('Winner','Runner Up','Top 10','Finalist','Participant') DEFAULT 'Participant',
+    result          VARCHAR(50) DEFAULT 'Participant' DEFAULT 'Participant',
     project_name    VARCHAR(200),
     project_desc    TEXT,
     prize           VARCHAR(200),
@@ -251,7 +251,7 @@ CREATE TABLE achievements (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     student_id      INT NOT NULL,
     title           VARCHAR(200) NOT NULL,
-    type            ENUM('Academic','Coding','Hackathon','Contest','Certification','Project','Other') NOT NULL,
+    type            VARCHAR(50) DEFAULT 'Other' NOT NULL,
     achieved_date   DATE,
     description     TEXT,
     issuer          VARCHAR(200),
@@ -268,8 +268,8 @@ CREATE TABLE performance_scores (
     activity_score    DECIMAL(5,2) DEFAULT 0,
     course_score      DECIMAL(5,2) DEFAULT 0,
     overall_score     DECIMAL(5,2) DEFAULT 0,
-    risk_level        ENUM('High Performer','Average','At Risk') DEFAULT 'Average',
-    trend             ENUM('Improving','Stable','Declining') DEFAULT 'Stable',
+    risk_level        VARCHAR(30) DEFAULT 'Average' DEFAULT 'Average',
+    trend             VARCHAR(20) DEFAULT 'Stable' DEFAULT 'Stable',
     calculated_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 );
@@ -313,7 +313,7 @@ CREATE TABLE audit_logs (
     entity_id   VARCHAR(50),
     details     TEXT,
     ip_address  VARCHAR(45),
-    status      ENUM('Success','Failed') DEFAULT 'Success',
+    status      VARCHAR(20) DEFAULT 'Success' DEFAULT 'Success',
     created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 );
@@ -323,7 +323,7 @@ CREATE TABLE sync_logs (
     platform            VARCHAR(50),
     started_at          TIMESTAMP,
     completed_at        TIMESTAMP NULL,
-    status              ENUM('Running','Completed','Failed') DEFAULT 'Running',
+    status              VARCHAR(20) DEFAULT 'Running' DEFAULT 'Running',
     students_processed  INT DEFAULT 0,
     success_count       INT DEFAULT 0,
     fail_count          INT DEFAULT 0,
@@ -335,7 +335,7 @@ CREATE TABLE notifications (
     user_id     INT,
     title       VARCHAR(200) NOT NULL,
     message     TEXT,
-    type        ENUM('Info','Warning','Success','Error') DEFAULT 'Info',
+    type        VARCHAR(20) DEFAULT 'Info' DEFAULT 'Info',
     is_read     BOOLEAN DEFAULT FALSE,
     created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -688,4 +688,5 @@ SELECT COUNT(*) AS coding_profiles FROM coding_profiles;
 
 
 SET FOREIGN_KEY_CHECKS=1;
+
 
