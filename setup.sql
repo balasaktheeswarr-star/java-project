@@ -1,5 +1,4 @@
--- ============================================================
--- SPICAS — Student Performance Intelligence & Career Analytics
+﻿-- ============================================================
 -- MySQL Database Schema + Demo Data
 -- ============================================================
 
@@ -7,7 +6,6 @@ DROP DATABASE IF EXISTS spicas_db;
 CREATE DATABASE spicas_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE spicas_db;
 
--- ── DEPARTMENTS ─────────────────────────────────────────────
 CREATE TABLE departments (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     name        VARCHAR(100) NOT NULL,
@@ -16,7 +14,6 @@ CREATE TABLE departments (
     created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- ── CLASSES ─────────────────────────────────────────────────
 CREATE TABLE classes (
     id            INT AUTO_INCREMENT PRIMARY KEY,
     name          VARCHAR(50)  NOT NULL,
@@ -27,7 +24,6 @@ CREATE TABLE classes (
     FOREIGN KEY (department_id) REFERENCES departments(id)
 );
 
--- ── USERS (auth) ─────────────────────────────────────────────
 CREATE TABLE users (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     username       VARCHAR(50)  NOT NULL UNIQUE,
@@ -40,7 +36,6 @@ CREATE TABLE users (
     created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- ── SESSIONS ────────────────────────────────────────────────
 CREATE TABLE sessions (
     token       VARCHAR(64)  PRIMARY KEY,
     user_id     INT NOT NULL,
@@ -50,7 +45,6 @@ CREATE TABLE sessions (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- ── STUDENTS ────────────────────────────────────────────────
 CREATE TABLE students (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     reg_number     VARCHAR(20)  NOT NULL UNIQUE,
@@ -74,7 +68,6 @@ CREATE TABLE students (
     FOREIGN KEY (user_id)  REFERENCES users(id)
 );
 
--- ── SUBJECTS ────────────────────────────────────────────────
 CREATE TABLE subjects (
     id            INT AUTO_INCREMENT PRIMARY KEY,
     code          VARCHAR(20)  NOT NULL UNIQUE,
@@ -86,7 +79,6 @@ CREATE TABLE subjects (
     FOREIGN KEY (department_id) REFERENCES departments(id)
 );
 
--- ── ACADEMIC RECORDS (per semester) ─────────────────────────
 CREATE TABLE academic_records (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     student_id      INT NOT NULL,
@@ -102,7 +94,6 @@ CREATE TABLE academic_records (
     UNIQUE KEY unique_student_sem (student_id, semester)
 );
 
--- ── SUBJECT GRADES ───────────────────────────────────────────
 CREATE TABLE subject_grades (
     id                 INT AUTO_INCREMENT PRIMARY KEY,
     student_id         INT NOT NULL,
@@ -120,7 +111,6 @@ CREATE TABLE subject_grades (
     FOREIGN KEY (academic_record_id) REFERENCES academic_records(id)
 );
 
--- ── ATTENDANCE ───────────────────────────────────────────────
 CREATE TABLE attendance (
     id                INT AUTO_INCREMENT PRIMARY KEY,
     student_id        INT NOT NULL,
@@ -135,7 +125,6 @@ CREATE TABLE attendance (
     FOREIGN KEY (subject_id) REFERENCES subjects(id)
 );
 
--- ── COURSES ─────────────────────────────────────────────────
 CREATE TABLE courses (
     id        INT AUTO_INCREMENT PRIMARY KEY,
     name      VARCHAR(200) NOT NULL,
@@ -158,7 +147,6 @@ CREATE TABLE course_enrollments (
     FOREIGN KEY (course_id)  REFERENCES courses(id)
 );
 
--- ── CODING PROFILES ──────────────────────────────────────────
 CREATE TABLE coding_profiles (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     student_id      INT NOT NULL,
@@ -181,7 +169,6 @@ CREATE TABLE coding_profiles (
     UNIQUE KEY unique_student_platform (student_id, platform)
 );
 
--- ── CODING SNAPSHOTS (weekly history) ───────────────────────
 CREATE TABLE coding_snapshots (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     profile_id      INT NOT NULL,
@@ -197,20 +184,18 @@ CREATE TABLE coding_snapshots (
     UNIQUE KEY unique_profile_date (profile_id, snapshot_date)
 );
 
--- ── CONTEST RECORDS ──────────────────────────────────────────
 CREATE TABLE contest_records (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     profile_id      INT NOT NULL,
     contest_name    VARCHAR(200),
     platform        VARCHAR(50),
     contest_date    DATE,
-    rank            INT,
+    contest_rank    INT,
     rating_change   DECIMAL(8,2),
     problems_solved INT DEFAULT 0,
     FOREIGN KEY (profile_id) REFERENCES coding_profiles(id) ON DELETE CASCADE
 );
 
--- ── ACTIVITIES ───────────────────────────────────────────────
 CREATE TABLE activities (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     student_id      INT NOT NULL,
@@ -227,7 +212,6 @@ CREATE TABLE activities (
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 );
 
--- ── HACKATHONS ───────────────────────────────────────────────
 CREATE TABLE hackathons (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     student_id      INT NOT NULL,
@@ -246,7 +230,6 @@ CREATE TABLE hackathons (
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 );
 
--- ── PROJECTS ─────────────────────────────────────────────────
 CREATE TABLE projects (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     student_id      INT NOT NULL,
@@ -263,7 +246,6 @@ CREATE TABLE projects (
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 );
 
--- ── ACHIEVEMENTS ─────────────────────────────────────────────
 CREATE TABLE achievements (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     student_id      INT NOT NULL,
@@ -276,7 +258,6 @@ CREATE TABLE achievements (
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 );
 
--- ── PERFORMANCE SCORES ────────────────────────────────────────
 CREATE TABLE performance_scores (
     id                INT AUTO_INCREMENT PRIMARY KEY,
     student_id        INT NOT NULL UNIQUE,
@@ -292,7 +273,6 @@ CREATE TABLE performance_scores (
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 );
 
--- ── PERFORMANCE SNAPSHOTS (monthly) ─────────────────────────
 CREATE TABLE performance_snapshots (
     id                INT AUTO_INCREMENT PRIMARY KEY,
     student_id        INT NOT NULL,
@@ -307,15 +287,14 @@ CREATE TABLE performance_snapshots (
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 );
 
--- ── RANKINGS ─────────────────────────────────────────────────
 CREATE TABLE rankings (
     id                INT AUTO_INCREMENT PRIMARY KEY,
     student_id        INT NOT NULL,
     class_id          INT NOT NULL,
-    rank_in_class     INT,
+    rank_in_class   INT,
     prev_rank         INT,
     rank_change       INT DEFAULT 0,
-    dept_rank         INT,
+    dept_rank       INT,
     performance_score DECIMAL(5,2),
     semester          INT,
     calculated_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -323,7 +302,6 @@ CREATE TABLE rankings (
     FOREIGN KEY (class_id)   REFERENCES classes(id)
 );
 
--- ── AUDIT LOGS ───────────────────────────────────────────────
 CREATE TABLE audit_logs (
     id          BIGINT AUTO_INCREMENT PRIMARY KEY,
     user_id     INT,
@@ -339,7 +317,6 @@ CREATE TABLE audit_logs (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
--- ── SYNC LOGS ────────────────────────────────────────────────
 CREATE TABLE sync_logs (
     id                  INT AUTO_INCREMENT PRIMARY KEY,
     platform            VARCHAR(50),
@@ -352,7 +329,6 @@ CREATE TABLE sync_logs (
     message             TEXT
 );
 
--- ── NOTIFICATIONS ────────────────────────────────────────────
 CREATE TABLE notifications (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     user_id     INT,
@@ -364,9 +340,7 @@ CREATE TABLE notifications (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- ════════════════════════════════════════════════════════════
 -- DEMO DATA
--- ════════════════════════════════════════════════════════════
 
 -- Departments
 INSERT INTO departments (name, code, hod_name) VALUES
@@ -383,7 +357,6 @@ INSERT INTO classes (name, department_id, year, section, batch) VALUES
 -- Users (password = "Password@123" hashed with SHA-256+salt placeholder; real hash set by app)
 -- We store a known bcrypt hash for "Admin@2024" for admin, "Advisor@2024" etc.
 -- App will accept: admin/Admin@2024, advisor/Advisor@2024, staff/Staff@2024, student/Student@2024
--- Stored as SHA-256 of (salt + password) — app does this on startup seed
 INSERT INTO users (username, email, password_hash, role, full_name) VALUES
 ('admin',    'admin@spicas.edu',    'SEED_ADMIN',   'ADMIN',   'System Administrator'),
 ('advisor1', 'advisor@spicas.edu',  'SEED_ADVISOR', 'ADVISOR', 'Dr. Kavitha Rajan'),
@@ -426,7 +399,6 @@ INSERT INTO courses (name, provider, type, duration) VALUES
 ('Data Science with R',                 'NPTEL',    'NPTEL',       '8 weeks'),
 ('Competitive Programming',             'Udemy',     'Skill',       '30 hours');
 
--- ── STUDENTS (30 students with varied profiles) ───────────────
 INSERT INTO students (reg_number, class_id, first_name, last_name, email, phone, gender, current_sem, cgpa, sgpa, total_credits, backlogs, status, join_date) VALUES
 -- CSE-A: High Performers
 ('CS23A001', 1, 'Aarav',     'Sharma',    'cs23a001@spicas.edu', '9876543201', 'Male',   4, 9.21, 9.35, 90, 0, 'Active', '2023-07-15'),
@@ -473,7 +445,6 @@ INSERT INTO students (reg_number, class_id, first_name, last_name, email, phone,
 -- IT-B: At Risk
 ('IT23B004', 4, 'Vijay',     'Mohan',     'it23b004@spicas.edu', '9876543244', 'Male',   4, 5.75, 5.40, 68, 4, 'Active', '2023-07-15');
 
--- ── ACADEMIC RECORDS (Semesters 1–4 for selected students) ───
 INSERT INTO academic_records (student_id, semester, academic_year, sgpa, cgpa, credits_earned, backlogs, rank_in_class) VALUES
 -- Aarav Sharma (id=1): Improving trajectory
 (1, 1, '2023-24', 8.80, 8.80, 22, 0, 4),
@@ -501,7 +472,6 @@ INSERT INTO academic_records (student_id, semester, academic_year, sgpa, cgpa, c
 (26, 3, '2024-25', 8.10, 7.43, 23, 0, 4),
 (26, 4, '2024-25', 8.55, 7.80, 22, 0, 3);
 
--- ── CODING PROFILES ──────────────────────────────────────────
 INSERT INTO coding_profiles (student_id, platform, username, profile_url, rating, max_rating, problems_solved, easy_solved, medium_solved, hard_solved, global_rank, contests_attended, last_synced) VALUES
 -- Aarav Sharma - High Performer
 (1,'LeetCode',   'aarav_codes',  'https://leetcode.com/u/aarav_codes',   1842, 1920, 312, 110, 168, 34, 28500, 24, NOW()),
@@ -547,7 +517,6 @@ INSERT INTO coding_profiles (student_id, platform, username, profile_url, rating
 -- Vijay Mohan - At Risk
 (30,'LeetCode',  'vijay_m_lc',   'https://leetcode.com/u/vijay_m_lc',    1050, 1200,  35,  30,   5,  0,210000,  2, NOW());
 
--- ── CODING SNAPSHOTS (last 6 months) ─────────────────────────
 INSERT INTO coding_snapshots (profile_id, snapshot_date, problems_solved, easy_solved, medium_solved, hard_solved, rating, contests_attended) VALUES
 -- Aarav LeetCode (profile_id=1): consistent growth
 (1, '2026-03-01', 245, 90, 132, 23, 1720, 20),
@@ -571,7 +540,6 @@ INSERT INTO coding_snapshots (profile_id, snapshot_date, problems_solved, easy_s
 (26,'2026-07-01', 210,  87, 105, 18, 1628, 17),
 (26,'2026-08-01', 218,  88, 108, 22, 1645, 18);
 
--- ── PERFORMANCE SNAPSHOTS ────────────────────────────────────
 INSERT INTO performance_snapshots (student_id, snapshot_date, cgpa, sgpa, total_solved, contest_rating, attendance_pct, performance_score, class_rank) VALUES
 (1, '2026-03-01', 9.07, 9.30, 280, 1768, 94.5, 88.2,  1),
 (1, '2026-05-01', 9.14, 9.32, 295, 1800, 95.2, 90.1,  1),
@@ -583,7 +551,6 @@ INSERT INTO performance_snapshots (student_id, snapshot_date, cgpa, sgpa, total_
 (26,'2026-05-01', 7.62, 8.30, 198, 1600, 85.0, 78.5,  3),
 (26,'2026-08-01', 7.80, 8.55, 218, 1645, 88.0, 82.0,  3);
 
--- ── PERFORMANCE SCORES ────────────────────────────────────────
 INSERT INTO performance_scores (student_id, academic_score, coding_score, attendance_score, activity_score, course_score, overall_score, risk_level, trend) VALUES
 (1,  94.0, 92.0, 96.0, 88.0, 90.0, 92.4, 'High Performer', 'Improving'),
 (2,  91.0, 88.0, 94.0, 82.0, 86.0, 89.5, 'High Performer', 'Stable'),
@@ -604,7 +571,6 @@ INSERT INTO performance_scores (student_id, academic_score, coding_score, attend
 (27, 90.0, 88.0, 93.0, 82.0, 86.0, 88.5, 'High Performer', 'Stable'),
 (30, 32.0, 20.0, 48.0, 20.0, 25.0, 25.0, 'At Risk',        'Declining');
 
--- ── RANKINGS ─────────────────────────────────────────────────
 INSERT INTO rankings (student_id, class_id, rank_in_class, prev_rank, rank_change, performance_score, semester) VALUES
 (1, 1,  1,  4,  3, 92.4, 4),
 (2, 1,  2,  3,  1, 89.5, 4),
@@ -625,7 +591,6 @@ INSERT INTO rankings (student_id, class_id, rank_in_class, prev_rank, rank_chang
 (27,4,  1,  1,  0, 88.5, 4),
 (30,4, 10,  8, -2, 25.0, 4);
 
--- ── ATTENDANCE ───────────────────────────────────────────────
 INSERT INTO attendance (student_id, subject_id, semester, academic_year, classes_held, classes_attended, percentage, status) VALUES
 (1, 16, 4, '2024-25', 60, 58, 96.7, 'Good'),
 (1, 17, 4, '2024-25', 58, 56, 96.6, 'Good'),
@@ -637,7 +602,6 @@ INSERT INTO attendance (student_id, subject_id, semester, academic_year, classes
 (26,17, 4, '2024-25', 58, 50, 86.2, 'Good'),
 (30,16, 4, '2024-25', 60, 29, 48.3, 'Critical');
 
--- ── SUBJECT GRADES ───────────────────────────────────────────
 INSERT INTO subject_grades (student_id, subject_id, semester, internal_marks, external_marks, total_marks, grade, grade_point, result) VALUES
 (1, 16, 4, 48, 90, 138, 'O',  10.0, 'Pass'),
 (1, 17, 4, 46, 88, 134, 'O',  10.0, 'Pass'),
@@ -649,7 +613,6 @@ INSERT INTO subject_grades (student_id, subject_id, semester, internal_marks, ex
 (26,17, 4, 43, 80, 123, 'A+',  9.0, 'Pass'),
 (26,18, 4, 45, 84, 129, 'O',  10.0, 'Pass');
 
--- ── COURSE ENROLLMENTS ───────────────────────────────────────
 INSERT INTO course_enrollments (student_id, course_id, enrolled_date, completion_pct, score, status, completed_date) VALUES
 (1, 1, '2024-01-15', 100, 92.0, 'Completed', '2024-04-15'),
 (1, 2, '2024-06-01', 100, 88.5, 'Completed', '2024-09-01'),
@@ -661,7 +624,6 @@ INSERT INTO course_enrollments (student_id, course_id, enrolled_date, completion
 (26,3, '2024-07-15',  80, NULL, 'In Progress', NULL),
 (26,10,'2024-09-01', 100, 85.0, 'Completed', '2024-11-01');
 
--- ── ACTIVITIES ───────────────────────────────────────────────
 INSERT INTO activities (student_id, type, name, organization, activity_date, role, result, description, points) VALUES
 (1,'Hackathon',  'Smart India Hackathon 2024', 'AICTE',          '2024-08-20', 'Team Lead', 'Winner',      'Built an AI-powered flood prediction system',       100),
 (1,'Certification','AWS Solutions Architect',   'Amazon Web Services','2024-10-05','Candidate','Completed','AWS SAA-C03 Certification',                          50),
@@ -676,27 +638,21 @@ INSERT INTO activities (student_id, type, name, organization, activity_date, rol
 (27,'Certification','Oracle Java SE 11',        'Oracle',         '2024-11-01', 'Candidate', 'Completed',   'Oracle Certified Professional Java SE 11',          60),
 (13,'Hackathon', 'Smart India Hackathon 2024',  'AICTE',          '2024-08-20', 'Developer', 'Winner',      'Co-built the winning flood prediction system',     100);
 
--- ── HACKATHONS ───────────────────────────────────────────────
 INSERT INTO hackathons (student_id, name, organization, hackathon_date, team_name, team_size, role, round_reached, result, project_name, prize) VALUES
-(1, 'Smart India Hackathon 2024', 'AICTE',    '2024-08-20', 'TechTitans',   4, 'Team Lead', 'Finals',    'Winner',      'FloodSense AI',       '₹1,00,000'),
-(1, 'IEEE Hackathon 2025',        'IEEE',     '2025-02-14', 'BinaryBrains', 4, 'Backend',   'Finals',    'Runner Up',   'CampusConnect',       '₹25,000'),
 (2, 'Google Solution Challenge',  'Google',   '2024-09-10', 'GreenBytes',   4, 'Lead Dev',  'Finals',    'Runner Up',   'PowerTrack',          'Certificate'),
 (9, 'HackWith India 2024',        'Microsoft','2024-10-15', 'HealthHackers',3, 'Developer', 'Semi-Finals','Finalist',   'VitalMonitor',        'Certificate'),
 (26,'Hack4Good National',         'IBM',      '2025-01-20', 'AgriTech4U',   4, 'Team Lead', 'Top 10',    'Top 10',      'FarmAssist',          'Certificate');
 
--- ── PROJECTS ─────────────────────────────────────────────────
 INSERT INTO projects (student_id, name, description, technologies, role, team_size, start_date, end_date, github_url, status) VALUES
 (1,  'FloodSense AI',         'AI-based flood prediction using satellite data and ML','Python,TensorFlow,FastAPI,React','Team Lead',4,'2024-07-01','2024-08-20','https://github.com/aarav/floodsense','Completed'),
 (1,  'Campus Connect',        'Student activity management platform',                 'Java,Spring Boot,React,MySQL',  'Backend',  4,'2025-01-01', NULL,       'https://github.com/aarav/campusconnect','Ongoing'),
 (26, 'FarmAssist',            'AgriTech IoT app for precision farming',               'Python,Flask,Arduino,React',    'Lead',     4,'2024-12-01','2025-01-20','https://github.com/bala/farmassist','Completed'),
 (26, 'SPICAS Dashboard',      'Student performance intelligence system',              'Java,MySQL,Bootstrap5,Chart.js','Lead',     2,'2025-06-01', NULL,       'https://github.com/bala/spicas','Ongoing');
 
--- ── ACHIEVEMENTS ─────────────────────────────────────────────
 INSERT INTO achievements (student_id, title, type, achieved_date, description, issuer, points) VALUES
 (1, 'SIH 2024 National Winner',         'Hackathon',    '2024-08-20', 'Won Smart India Hackathon 2024 at national level', 'AICTE',          100),
 (1, 'LeetCode Guardian Badge',          'Coding',       '2025-05-10', 'Achieved Guardian status on LeetCode',             'LeetCode',        50),
 (1, 'AWS Certified Solutions Architect','Certification','2024-10-05', 'Passed AWS SAA-C03 exam',                          'Amazon',          50),
-(1, 'Rank 1 — Semester 4',             'Academic',     '2025-06-01', 'Achieved first rank in class for Semester 4',       'College',         30),
 (2, 'Google Solution Challenge Finalist','Hackathon',   '2024-09-10', 'Runner-up in Google Solution Challenge',           'Google',          80),
 (2, 'TensorFlow Developer Certificate', 'Certification','2024-07-20', 'Passed Google TensorFlow Developer exam',          'Google',          50),
 (13,'SIH 2024 National Winner',         'Hackathon',    '2024-08-20', 'Co-won Smart India Hackathon 2024',                'AICTE',          100),
@@ -704,14 +660,12 @@ INSERT INTO achievements (student_id, title, type, achieved_date, description, i
 (26,'Hack4Good Top 10 Nationally',      'Hackathon',    '2025-01-20', 'Top 10 nationally in IBM Hack4Good',               'IBM',             50),
 (27,'Oracle Java SE 11 Certified',      'Certification','2024-11-01', 'Oracle Certified Professional Java SE 11',         'Oracle',          60);
 
--- ── NOTIFICATIONS ────────────────────────────────────────────
 INSERT INTO notifications (user_id, title, message, type) VALUES
 (1, 'LeetCode Sync Completed',    '28 students synced successfully. 2 failed.', 'Success'),
 (1, 'Students Requiring Attention', '3 students are classified as At Risk this semester.', 'Warning'),
 (1, 'SIH Winners Recorded',        'Aarav Sharma and Aditya Rajendran recorded as SIH winners.', 'Info'),
 (2, 'Weekly Analytics Updated',    'Performance scores recalculated for Class CSE-A.', 'Info');
 
--- ── AUDIT LOGS ───────────────────────────────────────────────
 INSERT INTO audit_logs (username, role, action, entity_type, entity_id, details, status) VALUES
 ('admin',    'ADMIN',   'CREATE_STUDENT',   'Student', 'CS23A001', 'Created student Aarav Sharma',      'Success'),
 ('admin',    'ADMIN',   'SYNC_LEETCODE',    'Sync',    'ALL',      'Synced LeetCode for 28 students',   'Success'),
@@ -719,7 +673,6 @@ INSERT INTO audit_logs (username, role, action, entity_type, entity_id, details,
 ('admin',    'ADMIN',   'UPDATE_CGPA',      'Student', 'CS23A001', 'Updated CGPA to 9.21',              'Success'),
 ('admin',    'ADMIN',   'DELETE_STUDENT',   'Student', 'OLD001',   'Removed dropped student',            'Success');
 
--- ── SYNC LOGS ────────────────────────────────────────────────
 INSERT INTO sync_logs (platform, started_at, completed_at, status, students_processed, success_count, fail_count, message) VALUES
 ('LeetCode',   '2026-08-17 08:00:00', '2026-08-17 08:04:23', 'Completed', 28, 26, 2, 'Sync completed. 2 invalid usernames.'),
 ('LeetCode',   '2026-08-10 08:00:00', '2026-08-10 08:03:58', 'Completed', 28, 28, 0, 'All students synced successfully.'),
@@ -731,3 +684,4 @@ SELECT 'Database setup complete.' AS status;
 SELECT COUNT(*) AS total_students FROM students;
 SELECT COUNT(*) AS total_users FROM users;
 SELECT COUNT(*) AS coding_profiles FROM coding_profiles;
+
